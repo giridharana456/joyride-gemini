@@ -88,9 +88,10 @@ class GoogleLogin(context: Context) {
             if (errorJson.isNullOrBlank()) return null
             return runCatching {
                 val root = JSONObject(errorJson)
-                val raw = root.optString("error").ifBlank {
-                    root.optJSONObject("error")?.optString("status").orEmpty()
-                }
+                val errObj = root.optJSONObject("error")
+                val raw = errObj?.optString("status")?.ifBlank { errObj.optString("code") }
+                    ?: (root.opt("error") as? String)
+                    ?: ""
                 raw.filter { it.isLetterOrDigit() || it == '_' }.take(64).ifEmpty { null }
             }.getOrNull()
         }
