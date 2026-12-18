@@ -2,7 +2,7 @@ plugins { id("com.android.application") }
 
 android {
     namespace = "inc.fun.joyride"
-    compileSdk = 37
+    compileSdk = 36
     // F-Droid requires the APK signature block to omit Play dependency metadata.
     dependenciesInfo { includeInApk = false }
     buildFeatures { buildConfig = true }
@@ -11,11 +11,10 @@ android {
         ?: "").replace("\"", "\\\"")
     defaultConfig {
         applicationId = "inc.fun.joyride"
-        minSdk = 33
-        targetSdk = 37
+        minSdk = 30
+        targetSdk = 35
         versionCode = 23
         versionName = "0.1.22"
-        ndk { abiFilters += "arm64-v8a" }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "GOOGLE_OAUTH_CLIENT_ID", "\"$googleClientId\"")
     }
@@ -37,6 +36,12 @@ android {
             keyPassword = storePassword
         }
     }
+    signingConfigs {
+        getByName("debug") {
+            enableV1Signing = true
+            enableV2Signing = true
+        }
+    }
     buildTypes {
         release {
             isMinifyEnabled = true
@@ -44,7 +49,10 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             if (releaseStore != null) signingConfig = signingConfigs.getByName("prototype")
         }
-        debug { applicationIdSuffix = ".debug" }
+        debug {
+            applicationIdSuffix = ".debug"
+            signingConfig = signingConfigs.getByName("debug")
+        }
     }
 }
 

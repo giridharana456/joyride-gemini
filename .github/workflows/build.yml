@@ -26,11 +26,11 @@ jobs:
           distribution: "temurin"
           java-version: "21"
 
-      - name: Install Android 37 platform and build tools
+      - name: Install Android 36 platform and build tools
         run: |
           SDK_MGR="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SDK_MGR" --licenses >/dev/null || true
-          "$SDK_MGR" "platforms;android-37.0" "build-tools;37.0.0" "build-tools;36.0.0"
+          "$SDK_MGR" "platforms;android-36" "build-tools;36.0.0"
 
       - name: Setup Gradle cache
         uses: gradle/actions/setup-gradle@v4
@@ -43,6 +43,7 @@ jobs:
           chmod +x gradlew
           CLIENT_ID="${CLIENT_ID_INPUT:-$CLIENT_ID_VAR}"
           ./gradlew testDebugUnitTest assembleDebug -PGOOGLE_OAUTH_CLIENT_ID="$CLIENT_ID"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose app/build/outputs/apk/debug/app-debug.apk
 
       - name: Upload Joyride Debug APK
         uses: actions/upload-artifact@v4

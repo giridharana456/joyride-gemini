@@ -57,7 +57,7 @@ class MainActivity : ComponentActivity() {
     private val controlsWait = ControlsWait()
     private val main = Handler(Looper.getMainLooper())
     private val reconnectTimeout = Runnable { refresh() }
-    private val back = OnBackInvokedCallback { goBack() }
+    private val back: Any? = if (Build.VERSION.SDK_INT >= 33) OnBackInvokedCallback { goBack() } else null
     private lateinit var container: ScrollView
     private lateinit var pages: FrameLayout
     private val current get() = pages.getChildAt(pages.childCount - 1)
@@ -150,10 +150,23 @@ class MainActivity : ComponentActivity() {
                 .withEndAction { pages.removeView(intro) }.start()
         }
         container.scrollTo(0, 0)
-        onBackInvokedDispatcher.unregisterOnBackInvokedCallback(back)
-        if (next == Page.SIGN_IN || next == Page.ACCESS)
-            onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, back)
+        if (Build.VERSION.SDK_INT >= 33) {
+            val cb = back as OnBackInvokedCallback
+            onBackInvokedDispatcher.unregisterOnBackInvokedCallback(cb)
+            if (next == Page.SIGN_IN || next == Page.ACCESS)
+                onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, cb)
+        }
         refresh()
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        if (Build.VERSION.SDK_INT < 33 && (page == Page.SIGN_IN || page == Page.ACCESS)) {
+            goBack()
+            return
+        }
+        @Suppress("DEPRECATION")
+        super.onBackPressed()
     }
 
     private fun goBack() {
@@ -496,7 +509,7 @@ class MainActivity : ComponentActivity() {
 
     private fun addTile() {
         val manager = getSystemService(StatusBarManager::class.java)
-        if (manager == null) {
+        if (manager == null || Build.VERSION.SDK_INT < 33) {
             Toast.makeText(this, R.string.manual_tile, Toast.LENGTH_LONG).show()
             return
         }
